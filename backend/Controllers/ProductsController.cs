@@ -40,6 +40,14 @@ public class ProductsController : ControllerBase
     // GET /api/products — public buyer catalog
     // -------------------------------------------------------------------------
 
+    /*
+     [HttpGet]
+     public IActionResult GetProducts()
+     {
+         var result = _productService.GetAllProducts(); // Direct call, returns IActionResult
+         return Ok(result.Value);
+     }
+     */
     [HttpGet]
     public async Task<IActionResult> GetProducts(CancellationToken ct)
     {

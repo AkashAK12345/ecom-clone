@@ -24,6 +24,20 @@ public class OrderService : IOrderService
         _repo = repo;
     }
 
+    // -------------------------------------------------------------------------
+    // SYNCHRONOUS EQUIVALENT (FOR LEARNING / COMPARISON):
+    // public ServiceResult<CreateOrderResult> CreateOrder(int buyerId, CreateOrderDto dto)
+    // {
+    //     // 1. Fetch product synchronously:
+    //     // var product = _repo.GetProductWithSizes(dto.ProductId);
+    //     // 2. Validate stock & deduct:
+    //     // ...
+    //     // 3. Save order in sync transaction:
+    //     // _repo.CreateOrderInTransaction(order);
+    //     // 4. Return result directly without Task:
+    //     // return ServiceResult<CreateOrderResult>.Ok(result);
+    // }
+    // -------------------------------------------------------------------------
     public async Task<ServiceResult<CreateOrderResult>> CreateOrderAsync(
         int buyerId, CreateOrderDto dto, CancellationToken ct = default)
     {
@@ -103,6 +117,14 @@ public class OrderService : IOrderService
         return ServiceResult<CreateOrderResult>.Ok(result);
     }
 
+    // -------------------------------------------------------------------------
+    // SYNCHRONOUS EQUIVALENT (FOR LEARNING / COMPARISON):
+    // public ServiceResult<List<OrderHistoryDto>> GetBuyerOrders(int buyerId)
+    // {
+    //     var orders = _repo.GetBuyerOrders(buyerId); // Direct call, no await
+    //     return ServiceResult<List<OrderHistoryDto>>.Ok(orders);
+    // }
+    // -------------------------------------------------------------------------
     public async Task<ServiceResult<List<OrderHistoryDto>>> GetBuyerOrdersAsync(
         int buyerId, CancellationToken ct = default)
     {

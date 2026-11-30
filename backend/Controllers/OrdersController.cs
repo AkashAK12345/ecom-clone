@@ -40,6 +40,19 @@ public class OrdersController : ControllerBase
     // POST /api/orders — buyer places an order
     // -------------------------------------------------------------------------
 
+    // -------------------------------------------------------------------------
+    // SYNCHRONOUS EQUIVALENT (FOR LEARNING / COMPARISON):
+    // [HttpPost]
+    // [Authorize(Roles = "Buyer")]
+    // public IActionResult CreateOrder([FromBody] CreateOrderDto dto)
+    // {
+    //     var buyerId = GetCurrentUserId();
+    //     if (buyerId == null) return Unauthorized("Invalid buyer token.");
+    //     var result = _orderService.CreateOrder(buyerId.Value, dto); // Direct blocking call
+    //     if (!result.IsSuccess) return StatusCode(result.StatusCode, result.Error);
+    //     return Ok(new { orderId = result.Value!.OrderId, ... });
+    // }
+    // -------------------------------------------------------------------------
     [HttpPost]
     [Authorize(Roles = "Buyer")]
     public async Task<IActionResult> CreateOrder([FromBody] CreateOrderDto dto, CancellationToken ct)
@@ -74,6 +87,18 @@ public class OrdersController : ControllerBase
     // GET /api/orders/buyer — buyer's own order history
     // -------------------------------------------------------------------------
 
+    // -------------------------------------------------------------------------
+    // SYNCHRONOUS EQUIVALENT (FOR LEARNING / COMPARISON):
+    // [HttpGet("buyer")]
+    // [Authorize(Roles = "Buyer")]
+    // public IActionResult GetBuyerOrders()
+    // {
+    //     var buyerId = GetCurrentUserId();
+    //     if (buyerId == null) return Unauthorized("Invalid buyer token.");
+    //     var result = _orderService.GetBuyerOrders(buyerId.Value); // Direct call
+    //     return Ok(result.Value);
+    // }
+    // -------------------------------------------------------------------------
     [HttpGet("buyer")]
     [Authorize(Roles = "Buyer")]
     public async Task<IActionResult> GetBuyerOrders(CancellationToken ct)

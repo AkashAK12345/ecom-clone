@@ -20,6 +20,15 @@ public class OrderRepository : IOrderRepository
         _db = db;
     }
 
+    // -------------------------------------------------------------------------
+    // SYNCHRONOUS EQUIVALENT (FOR LEARNING / COMPARISON):
+    // public Product? GetProductWithSizes(int productId)
+    // {
+    //     return _db.Products
+    //         .Include(p => p.Sizes)
+    //         .FirstOrDefault(p => p.Id == productId); // Sync: blocks thread
+    // }
+    // -------------------------------------------------------------------------
     public async Task<Product?> GetProductWithSizesAsync(int productId, CancellationToken ct = default)
     {
         return await _db.Products
@@ -27,6 +36,23 @@ public class OrderRepository : IOrderRepository
             .FirstOrDefaultAsync(p => p.Id == productId, ct);
     }
 
+    
+     /*public void CreateOrderInTransaction(Order order){
+     
+         using var transaction = _db.Database.BeginTransaction(); // Sync transaction
+         try
+         {
+          _db.Orders.Add(order);
+            _db.SaveChanges();      // Sync: blocks thread during disk write
+             transaction.Commit();   // Sync commit
+         }
+         catch
+         {
+             transaction.Rollback(); // Sync rollback
+             throw;
+         }
+     }
+    */
     public async Task CreateOrderInTransactionAsync(Order order, CancellationToken ct = default)
     {
         // The Product and its Sizes are already tracked by EF Core (fetched in GetProductWithSizesAsync),
@@ -46,6 +72,17 @@ public class OrderRepository : IOrderRepository
         }
     }
 
+    /*
+     public List<OrderHistoryDto> GetBuyerOrders(int buyerId)
+     {
+         return _db.Orders
+             .Include(o => o.Product)
+             .Where(o => o.BuyerId == buyerId)
+            .OrderByDescending(o => o.OrderDate)
+             .Select(...)
+            .ToList(); // Sync: blocks thread while fetching all rows
+     }
+    */ 
     public async Task<List<OrderHistoryDto>> GetBuyerOrdersAsync(int buyerId, CancellationToken ct = default)
     {
         return await _db.Orders

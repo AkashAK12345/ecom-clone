@@ -18,6 +18,14 @@ public class ProductRepository : IProductRepository
         _db = db;
     }
 
+    /* 
+     public List<Product> GetAll()
+     {
+         return _db.Products
+             .Include(p => p.Sizes.OrderBy(s => s.Id))
+             .ToList(); // Sync: blocks thread until PostgreSQL returns rows
+     }
+    */
     public async Task<List<Product>> GetAllAsync(CancellationToken ct = default)
     {
         return await _db.Products
@@ -48,6 +56,14 @@ public class ProductRepository : IProductRepository
             .FirstOrDefaultAsync(p => p.Id == id, ct);
     }
 
+    // -------------------------------------------------------------------------
+    // SYNCHRONOUS EQUIVALENT (FOR LEARNING / COMPARISON):
+    // public void Add(Product product)
+    // {
+    //     _db.Products.Add(product);
+    //     _db.SaveChanges(); // Sync: blocks thread until INSERT completes
+    // }
+    // -------------------------------------------------------------------------
     public async Task AddAsync(Product product, CancellationToken ct = default)
     {
         _db.Products.Add(product);

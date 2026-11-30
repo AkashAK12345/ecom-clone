@@ -30,6 +30,14 @@ public class ProductService : IProductService
     // READ operations — no business rules, pure delegation to repo
     // -------------------------------------------------------------------------
 
+
+     /*
+     public ServiceResult<List<Product>> GetAllProducts()
+     {
+         var products = _repo.GetAll(); // Direct blocking call, no await
+         return ServiceResult<List<Product>>.Ok(products);
+     }
+    */
     public async Task<ServiceResult<List<Product>>> GetAllProductsAsync(CancellationToken ct = default)
     {
         var products = await _repo.GetAllAsync(ct);
