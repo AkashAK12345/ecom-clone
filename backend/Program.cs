@@ -1,5 +1,6 @@
 using System.Text;
 using ECommerce.Api.Data;
+using ECommerce.Api.Middleware;
 using ECommerce.Api.Repositories;
 using ECommerce.Api.Repositories.Interfaces;
 using ECommerce.Api.Services;
@@ -60,6 +61,8 @@ builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 
 builder.Services.AddControllers();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
@@ -79,6 +82,8 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
+
+app.UseExceptionHandler();
 
 app.UseHttpsRedirection();
 

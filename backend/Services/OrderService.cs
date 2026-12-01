@@ -90,16 +90,21 @@ public class OrderService : IOrderService
             OrderDate = DateTime.UtcNow              // server-stamped
         };
 
-        try
-        {
-            await _repo.CreateOrderInTransactionAsync(order, ct);
-        }
-        catch
-        {
-            return ServiceResult<CreateOrderResult>.Fail(
-                StatusCodes.Status500InternalServerError,
-                "An error occurred while placing the order.");
-        }
+        // Repository executes stock update + order insert in a DB transaction;
+        // unexpected DB failures bubble up to GlobalExceptionHandler after rollback.
+        //
+        // PREVIOUS LOCAL TRY/CATCH (REPLACED BY GlobalExceptionHandler):
+        // try
+        // {
+        //     await _repo.CreateOrderInTransactionAsync(order, ct);
+        // }
+        // catch
+        // {
+        //     return ServiceResult<CreateOrderResult>.Fail(
+        //         StatusCodes.Status500InternalServerError,
+        //         "An error occurred while placing the order.");
+        // }
+        await _repo.CreateOrderInTransactionAsync(order, ct);
 
         var result = new CreateOrderResult(
             OrderId: order.Id,
